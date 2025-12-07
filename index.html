@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: moveBackground 20s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes moveBackground {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    .calculator-container {
+      background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 30px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.5);
+      padding: 35px;
+      max-width: 420px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .calculator-title {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 25px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 1px;
+    }
+
+    .display-area {
+      background: linear-gradient(145deg, #1a202c 0%, #2d3748 100%);
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 25px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.3), 0 4px 15px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .calculation-display {
+      font-size: 20px;
+      color: #a0aec0;
+      text-align: right;
+      min-height: 28px;
+      word-wrap: break-word;
+      margin-bottom: 10px;
+      font-weight: 400;
+    }
+
+    .result-display {
+      font-size: 42px;
+      font-weight: 700;
+      color: #ffffff;
+      text-align: right;
+      word-wrap: break-word;
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.3);
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .calc-button {
+      border: none;
+      border-radius: 16px;
+      font-size: 26px;
+      font-weight: 700;
+      padding: 26px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .calc-button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .calc-button:active::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .calc-button:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .calc-button:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .number-button {
+      background: linear-gradient(145deg, #4299e1 0%, #3182ce 100%);
+      color: white;
+    }
+
+    .number-button:hover {
+      background: linear-gradient(145deg, #3182ce 0%, #2c5aa0 100%);
+    }
+
+    .operator-button {
+      background: linear-gradient(145deg, #ed8936 0%, #dd6b20 100%);
+      color: white;
+    }
+
+    .operator-button:hover {
+      background: linear-gradient(145deg, #dd6b20 0%, #c05621 100%);
+    }
+
+    .clear-button {
+      background: linear-gradient(145deg, #f56565 0%, #e53e3e 100%);
+      color: white;
+    }
+
+    .clear-button:hover {
+      background: linear-gradient(145deg, #e53e3e 0%, #c53030 100%);
+    }
+
+    .equals-button {
+      background: linear-gradient(145deg, #48bb78 0%, #38a169 100%);
+      color: white;
+      grid-column: span 2;
+    }
+
+    .equals-button:hover {
+      background: linear-gradient(145deg, #38a169 0%, #2f855a 100%);
+    }
+
+    .zero-button {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 480px) {
+      .calculator-container {
+        padding: 25px;
+        border-radius: 25px;
+      }
+
+      .calc-button {
+        padding: 22px;
+        font-size: 22px;
+        border-radius: 14px;
+      }
+
+      .result-display {
+        font-size: 34px;
+      }
+
+      .calculation-display {
+        font-size: 18px;
+      }
+
+      .calculator-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="calculator-container" role="main">
+   <h1 class="calculator-title" id="calculatorTitle">Calculator</h1>
+   <div class="display-area">
+    <div class="calculation-display" id="calculationDisplay" aria-live="polite"></div>
+    <div class="result-display" id="resultDisplay" aria-live="polite">
+     0
+    </div>
+   </div>
+   <div class="button-grid"><button class="calc-button clear-button" onclick="clearCalculator()" aria-label="Clear">C</button> <button class="calc-button operator-button" onclick="inputOperator('÷')" aria-label="Divide">÷</button> <button class="calc-button operator-button" onclick="inputOperator('×')" aria-label="Multiply">×</button> <button class="calc-button operator-button" onclick="inputOperator('-')" aria-label="Subtract">−</button> <button class="calc-button number-button" onclick="inputNumber('7')" aria-label="7">7</button> <button class="calc-button number-button" onclick="inputNumber('8')" aria-label="8">8</button> <button class="calc-button number-button" onclick="inputNumber('9')" aria-label="9">9</button> <button class="calc-button operator-button" onclick="inputOperator('+')" aria-label="Add">+</button> <button class="calc-button number-button" onclick="inputNumber('4')" aria-label="4">4</button> <button class="calc-button number-button" onclick="inputNumber('5')" aria-label="5">5</button> <button class="calc-button number-button" onclick="inputNumber('6')" aria-label="6">6</button> <button class="calc-button number-button" onclick="inputNumber('.')" aria-label="Decimal">.</button> <button class="calc-button number-button" onclick="inputNumber('1')" aria-label="1">1</button> <button class="calc-button number-button" onclick="inputNumber('2')" aria-label="2">2</button> <button class="calc-button number-button" onclick="inputNumber('3')" aria-label="3">3</button> <button class="calc-button number-button" onclick="deleteLastDigit()" aria-label="Delete">⌫</button> <button class="calc-button number-button zero-button" onclick="inputNumber('0')" aria-label="0">0</button> <button class="calc-button equals-button" onclick="calculateResult()" aria-label="Equals">=</button>
+   </div>
+  </main>
+  <script>
+    const defaultConfig = {
+      display_label: "Calculator",
+      background_color: "#667eea",
+      number_button_color: "#4299e1",
+      operator_button_color: "#ed8936",
+      equals_button_color: "#48bb78",
+      clear_button_color: "#f56565"
+    };
+
+    let currentInput = '0';
+    let previousInput = '';
+    let operator = '';
+    let shouldResetInput = false;
+
+    function updateDisplay() {
+      const resultDisplay = document.getElementById('resultDisplay');
+      const calculationDisplay = document.getElementById('calculationDisplay');
+      
+      resultDisplay.textContent = currentInput;
+      
+      if (previousInput && operator) {
+        calculationDisplay.textContent = `${previousInput} ${operator}`;
+      } else {
+        calculationDisplay.textContent = '';
+      }
+    }
+
+    function inputNumber(num) {
+      if (num === '.' && currentInput.includes('.')) return;
+      
+      if (shouldResetInput || currentInput === '0') {
+        currentInput = num === '.' ? '0.' : num;
+        shouldResetInput = false;
+      } else {
+        currentInput += num;
+      }
+      
+      updateDisplay();
+    }
+
+    function inputOperator(op) {
+      if (previousInput && operator && !shouldResetInput) {
+        calculateResult();
+      }
+      
+      previousInput = currentInput;
+      operator = op;
+      shouldResetInput = true;
+      updateDisplay();
+    }
+
+    function calculateResult() {
+      if (!previousInput || !operator) return;
+      
+      const prev = parseFloat(previousInput);
+      const current = parseFloat(currentInput);
+      let result = 0;
+      
+      switch (operator) {
+        case '+':
+          result = prev + current;
+          break;
+        case '−':
+        case '-':
+          result = prev - current;
+          break;
+        case '×':
+          result = prev * current;
+          break;
+        case '÷':
+          if (current === 0) {
+            currentInput = 'Error';
+            previousInput = '';
+            operator = '';
+            updateDisplay();
+            shouldResetInput = true;
+            return;
+          }
+          result = prev / current;
+          break;
+      }
+      
+      currentInput = String(Math.round(result * 100000000) / 100000000);
+      previousInput = '';
+      operator = '';
+      shouldResetInput = true;
+      updateDisplay();
+    }
+
+    function clearCalculator() {
+      currentInput = '0';
+      previousInput = '';
+      operator = '';
+      shouldResetInput = false;
+      updateDisplay();
+    }
+
+    function deleteLastDigit() {
+      if (currentInput.length > 1) {
+        currentInput = currentInput.slice(0, -1);
+      } else {
+        currentInput = '0';
+      }
+      updateDisplay();
+    }
+
+    async function onConfigChange(config) {
+      const titleElement = document.getElementById('calculatorTitle');
+      titleElement.textContent = config.display_label || defaultConfig.display_label;
+      
+      document.body.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, #764ba2 100%)`;
+      
+      const numberButtons = document.querySelectorAll('.number-button:not(.zero-button)');
+      numberButtons.forEach(btn => {
+        btn.style.background = config.number_button_color || defaultConfig.number_button_color;
+      });
+      
+      const zeroButton = document.querySelector('.zero-button');
+      if (zeroButton) {
+        zeroButton.style.background = config.number_button_color || defaultConfig.number_button_color;
+      }
+      
+      const operatorButtons = document.querySelectorAll('.operator-button');
+      operatorButtons.forEach(btn => {
+        btn.style.background = config.operator_button_color || defaultConfig.operator_button_color;
+      });
+      
+      const equalsButton = document.querySelector('.equals-button');
+      if (equalsButton) {
+        equalsButton.style.background = config.equals_button_color || defaultConfig.equals_button_color;
+      }
+      
+      const clearButton = document.querySelector('.clear-button');
+      if (clearButton) {
+        clearButton.style.background = config.clear_button_color || defaultConfig.clear_button_color;
+      }
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                window.elementSdk.config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.number_button_color || defaultConfig.number_button_color,
+              set: (value) => {
+                window.elementSdk.config.number_button_color = value;
+                window.elementSdk.setConfig({ number_button_color: value });
+              }
+            },
+            {
+              get: () => config.operator_button_color || defaultConfig.operator_button_color,
+              set: (value) => {
+                window.elementSdk.config.operator_button_color = value;
+                window.elementSdk.setConfig({ operator_button_color: value });
+              }
+            },
+            {
+              get: () => config.equals_button_color || defaultConfig.equals_button_color,
+              set: (value) => {
+                window.elementSdk.config.equals_button_color = value;
+                window.elementSdk.setConfig({ equals_button_color: value });
+              }
+            },
+            {
+              get: () => config.clear_button_color || defaultConfig.clear_button_color,
+              set: (value) => {
+                window.elementSdk.config.clear_button_color = value;
+                window.elementSdk.setConfig({ clear_button_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["display_label", config.display_label || defaultConfig.display_label]
+        ])
+      });
+    }
+
+    updateDisplay();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9aa2a34ba45290a4',t:'MTc2NTA5NTk4NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
